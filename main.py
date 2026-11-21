@@ -1,5 +1,5 @@
-from fastapi import FastAPI
-from schemas import Libro,LibroCrear
+from fastapi import FastAPI, HTTPException
+from schemas import Libro, LibroCrear
 
 app = FastAPI()
 
@@ -22,3 +22,10 @@ def crear_libro(datos: LibroCrear):
     siguiente_id += 1
     libros.append(libro)
     return libro
+
+@app.get("/libros/{id}", response_model=Libro)
+def obtener_libro(id: int):
+    for libro in libros:
+        if libro["id"] == id:
+            return libro
+    raise HTTPException(status_code=404, detail="Libro no encontrado")
