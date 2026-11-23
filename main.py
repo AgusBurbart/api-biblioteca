@@ -1,10 +1,11 @@
 from fastapi import FastAPI, HTTPException
+from datos import cargar, guardar
 from schemas import Libro, LibroActualizar, LibroCrear
 
 app = FastAPI()
 
-libros: list[dict] = []
-siguiente_id: int = 1
+libros: list[dict] = cargar()
+siguiente_id: int = max((libro["id"] for libro in libros), default=0) + 1
 
 
 @app.get("/")
@@ -42,6 +43,7 @@ def crear_libro(datos: LibroCrear):
     libro = {"id": siguiente_id, **datos.model_dump()}
     siguiente_id += 1
     libros.append(libro)
+    guardar(libros)
     return libro
 
 
@@ -58,6 +60,7 @@ def borrar_libro(id: int):
     for libro in libros:
         if libro["id"] == id:
             libros.remove(libro)
+            guardar(libros)
             return
     raise HTTPException(status_code=404, detail="Libro no encontrado")
 
@@ -67,6 +70,7 @@ def reemplazar_libro(id: int, datos: LibroCrear):
     for libro in libros:
         if libro["id"] == id:
             libro.update(datos.model_dump())
+            guardar(libros)
             return libro
     raise HTTPException(status_code=404, detail="Libro no encontrado")
 
@@ -76,5 +80,6 @@ def actualizar_libro(id: int, datos: LibroActualizar):
     for libro in libros:
         if libro["id"] == id:
             libro.update(datos.model_dump(exclude_unset=True))
+            guardar(libros)
             return libro
     raise HTTPException(status_code=404, detail="Libro no encontrado")
