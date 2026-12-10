@@ -2,4 +2,10 @@
 venv/
 __pycache__/
 *.pyc
-datos/libros.jsongit ls-files
+.pytest_cache/
+.ruff_cache/
+.env
+
+# Base de datos local (cada uno genera la suya)
+*.db
+datos/
