@@ -12,10 +12,11 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./biblioteca.db")
 
-# Algunos servicios (Render, Heroku) dan la URL con "postgres://",
-# pero SQLAlchemy necesita "postgresql://".
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+# Render y otros servicios dan la URL como "postgres://..." o "postgresql://...".
+# Le indicamos a SQLAlchemy que use el driver psycopg (versión 3).
+for prefijo in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(prefijo):
+        DATABASE_URL = DATABASE_URL.replace(prefijo, "postgresql+psycopg://", 1)
 
 # SQLite no deja usar la misma conexión desde varios hilos por defecto,
 # y FastAPI atiende pedidos en hilos distintos.
